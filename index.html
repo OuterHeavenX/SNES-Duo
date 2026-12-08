@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SNES Duo">
+<meta name="theme-color" content="#0d0e12">
+<title>SNES Duo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="screen" width="256" height="224"></canvas>
+    <div id="welcome">
+      <div class="brand">
+        <div class="logo-dots"><i class="d-r"></i><i class="d-y"></i><i class="d-b"></i><i class="d-g"></i></div>
+        <h1>SNES Duo</h1>
+        <p class="tag">A Super Nintendo emulator built for your iPhone Duo</p>
+      </div>
+      <button class="primary" id="welcomeLoad">Load a game</button>
+      <p class="hint">Pick a .sfc, .smc or .zip file you own from the Files app.</p>
+      <div id="recent"></div>
+      <p class="hint install" id="installHint">For full screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
+    </div>
+    <div id="pausedBadge" hidden>Paused</div>
+  </div>
+
+  <div id="controls">
+    <div class="ctl shoulder" data-btn="L"><span>L</span></div>
+    <div class="ctl shoulder" data-btn="R"><span>R</span></div>
+    <div class="ctl dpad" data-btn="DPAD">
+      <div class="cross"><i class="arm a-up"></i><i class="arm a-down"></i><i class="arm a-left"></i><i class="arm a-right"></i><i class="hub"></i></div>
+    </div>
+    <div class="face">
+      <div class="ctl round fb fb-x" data-btn="X"><span>X</span></div>
+      <div class="ctl round fb fb-y" data-btn="Y"><span>Y</span></div>
+      <div class="ctl round fb fb-a" data-btn="A"><span>A</span></div>
+      <div class="ctl round fb fb-b" data-btn="B"><span>B</span></div>
+    </div>
+    <div class="ctl pill" data-btn="SELECT"><span>SELECT</span></div>
+    <div class="ctl pill" data-btn="START"><span>START</span></div>
+  </div>
+
+  <button class="chrome" id="menuBtn" aria-label="Menu">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <button class="chrome" id="ffBtn" aria-label="Fast forward (hold)">
+    <svg viewBox="0 0 24 24"><path d="M4 6l8 6-8 6zM12 6l8 6-8 6z"/></svg>
+  </button>
+
+  <div id="sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title" id="gameTitle">No game loaded</div>
+          <div class="sheet-sub" id="gameSub"></div>
+        </div>
+        <button class="close" id="closeSheet" aria-label="Close">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        <button class="primary wide" id="resumeBtn">Resume</button>
+
+        <section id="statesSection">
+          <div class="sec-head">
+            <h2>Save states</h2>
+            <div class="seg" id="stateMode"><button data-mode="save" class="on">Save</button><button data-mode="load">Load</button></div>
+          </div>
+          <div class="slots" id="slots"></div>
+        </section>
+
+        <section>
+          <h2>Game</h2>
+          <div class="grid2">
+            <button id="loadBtn">Load another game</button>
+            <button id="libraryBtn">Library</button>
+            <button id="resetBtn">Reset</button>
+            <button id="hardResetBtn">Power cycle</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Screen &amp; controls</h2>
+          <div class="row"><span>Shape</span>
+            <div class="seg" data-setting="aspect"><button data-v="4:3">TV 4:3</button><button data-v="8:7">Pixel 8:7</button><button data-v="fill">Fill</button></div></div>
+          <div class="row"><span>Touch buttons</span>
+            <div class="seg" data-setting="controls"><button data-v="auto">Auto</button><button data-v="always">Always</button><button data-v="never">Hidden</button></div></div>
+          <div class="row"><span>Button size</span>
+            <div class="seg" data-setting="ctlSize"><button data-v="0.85">S</button><button data-v="1">M</button><button data-v="1.15">L</button></div></div>
+          <div class="row"><span>Button opacity</span><input type="range" min="0.25" max="1" step="0.05" id="opacity"></div>
+          <div class="row"><span>Smooth pixels</span>
+            <div class="seg" data-setting="smooth"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+          <div class="row"><span>Show FPS</span>
+            <div class="seg" data-setting="fps"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+        </section>
+
+        <p class="fine" id="padInfo">Controller: none connected. Pair an Xbox, PlayStation or MFi controller in Settings → Bluetooth.</p>
+        <p class="fine">Auto "Touch buttons" hides them while a controller is connected. Right trigger (R2) fast-forwards while held. Sound arrives in the next update.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="library" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <div class="sheet-title">Library</div>
+        <button class="close" id="closeLibrary" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body"><div id="libList"></div>
+        <button class="primary wide" id="libLoad">Add a game</button></div>
+    </div>
+  </div>
+
+  <div id="fps" hidden></div>
+  <div id="toast"></div>
+  <input type="file" id="file" hidden>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

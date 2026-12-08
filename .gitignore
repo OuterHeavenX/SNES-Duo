@@ -1,0 +1,5 @@
+node_modules/
+*.sfc
+*.smc
+*.zip
+.DS_Store
